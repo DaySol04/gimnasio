@@ -22,45 +22,64 @@ public class UsuarioController {
         this.usuarioService = usuarioService;
     }
 
-    // Mostrar la lista de todos los usuarios (Solo para ADMIN)
+    // Mostrar la lista de todos los usuarios
     @GetMapping
     public String listarUsuarios(Model model, Authentication authentication) {
-        //Filtra por nombre/username
         List<Usuario> usuarios = usuarioService.listarTodos();
         model.addAttribute("usuarios", usuarios);
-        //Authentication permite saber quein esta logueado
-        model.addAttribute("usernameActual", authentication.getName()); // Para saber quién está logueado
+        model.addAttribute("usernameActual", authentication.getName()); 
         return "usuarios/lista"; 
     }
 
-        // Desactivar un usuario (Borrado lógico)
-    @PostMapping("/desactivar/{id}")
-    public String desactivarUsuario(@PathVariable("id") Long id) {
-        //Cambia el estado de "activo" a "false"
-        usuarioService.desactivar(id);
-        return "redirect:/usuarios"; // Recarga la tabla para ver el cambio
-    }
-
-        // Muestra el formulario de edición
-    @GetMapping("/editar/{id}")
-    public String mostrarEditar(@PathVariable("id") Long id, Model model) {
-        //Se busca al usuario por su ID en la BD
-        Usuario usuario = usuarioService.buscarPorId(id);
-        model.addAttribute("usuario", usuario);
+    // 1.  Mostrar formulario de creación
+    @GetMapping("/nuevo")
+    public String mostrarCrear(Model model) {
+        model.addAttribute("usuario", new Usuario());
+        model.addAttribute("modo", "crear"); // Para que el HTML sepa que es nuevo
         return "usuarios/formulario"; 
     }
 
-    // Procesa la edición
-    @PostMapping("/editar/{id}")
+    // 2.  Procesar la creación
+    @PostMapping("/guardar")
+    public String procesarCrear(@ModelAttribute("usuario") Usuario usuario, Model model) {
+        try {
+            usuarioService.crear(usuario);
+            return "redirect:/usuarios";
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("error", e.getMessage());
+            model.addAttribute("modo", "crear");
+            return "usuarios/formulario";
+        }
+    }
+
+    // Desactivar un usuario (Borrado lógico)
+    @PostMapping("/desactivar/{id}")
+    public String desactivarUsuario(@PathVariable("id") Long id) {
+        usuarioService.desactivar(id);
+        return "redirect:/usuarios"; 
+    }
+
+    // 3.  Muestra el formulario de edición
+    @GetMapping("/editar/{id}")
+    public String mostrarEditar(@PathVariable("id") Long id, Model model) {
+        Usuario usuario = usuarioService.buscarPorId(id);
+        usuario.setPassword(""); // Limpiamos la contraseña por seguridad
+        model.addAttribute("usuario", usuario);
+        model.addAttribute("modo", "editar"); // Para que el HTML sepa que es editar
+        return "usuarios/formulario"; 
+    }
+
+    // 4. ARREGLADO: Procesa la edición 
+    @PostMapping("/{id}/actualizar") 
     public String procesarEditar(@PathVariable("id") Long id, @ModelAttribute("usuario") Usuario usuario, Model model) {
         try {
-            usuario.setId(id); // Asegura que el ID sea el correcto
-            //Valida que el correo/cedula no sea de otro usuario
+            usuario.setId(id); 
             usuarioService.actualizar(usuario);
             return "redirect:/usuarios"; 
         } catch (IllegalArgumentException e) {
             model.addAttribute("errorEdicion", e.getMessage());
-            return "usuarios/formulario"; // Si hay error, se queda en el formulario
+            model.addAttribute("modo", "editar");
+            return "usuarios/formulario"; 
         }
     }
 }

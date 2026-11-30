@@ -10,44 +10,36 @@
     <h4 th:text="${modo == 'crear'} ? 'Nuevo usuario' : 'Editar usuario'"></h4>
 
     <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+    <div th:if="${errorEdicion}" class="alert alert-danger" th:text="${errorEdicion}"></div>
 
     <form th:object="${usuario}" method="post"
           th:action="${modo == 'crear'} ? @{/usuarios/guardar} : @{/usuarios/{id}/actualizar(id=${usuario.id})}">
 
         <div class="mb-3">
             <label class="form-label">Nombre</label>
-            <input type="text" th:field="*{nombre}" class="form-control"
-                   th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
+            <input type="text" th:field="*{nombre}" class="form-control" th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
             <div class="invalid-feedback" th:errors="*{nombre}"></div>
         </div>
 
         <div class="mb-3">
             <label class="form-label">Cédula</label>
-            <input type="text" th:field="*{cedula}" class="form-control"
-                   th:classappend="${#fields.hasErrors('cedula')} ? 'is-invalid'">
+            <input type="text" th:field="*{cedula}" class="form-control" th:classappend="${#fields.hasErrors('cedula')} ? 'is-invalid'">
             <div class="invalid-feedback" th:errors="*{cedula}"></div>
         </div>
 
         <div class="mb-3">
             <label class="form-label">Username</label>
-            <input type="text" th:field="*{username}" class="form-control"
-                   th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'">
+            <input type="text" th:field="*{username}" class="form-control" th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'">
             <div class="invalid-feedback" th:errors="*{username}"></div>
         </div>
 
         <div class="mb-3">
             <label class="form-label">Email</label>
-            <input type="email" th:field="*{email}" class="form-control"
-                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+            <input type="email" th:field="*{email}" class="form-control" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
             <div class="invalid-feedback" th:errors="*{email}"></div>
         </div>
 
-        <div class="mb-3">
-            <label class="form-label">Teléfono</label>
-            <input type="text" th:field="*{telefono}" class="form-control"
-                   th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid'">
-            <div class="invalid-feedback" th:errors="*{telefono}"></div>
-        </div>
+        
 
         <div class="mb-3">
             <label class="form-label">Contraseña</label>
