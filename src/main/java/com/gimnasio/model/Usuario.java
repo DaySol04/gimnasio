@@ -3,6 +3,8 @@ package com.gimnasio.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity //Indica que esta clase es una tabla en la BD
 @Table(name="usuarios") //Define el nomrbe de la tabla
@@ -36,6 +38,9 @@ public class Usuario {
     private String rol; // "ADMIN" (Entrenador) o "CLIENTE"
 
     private boolean activo = true; // Para el borrado lógico
+
+        @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL)
+    private List<Pago> pagos = new ArrayList<>();
 
     // Constructores
     public Usuario() {}
