@@ -18,6 +18,8 @@
         </form>
         <br><br>
         <a th:href="@{/clases}" class="btn btn-info mt-3 text-white">Gestionar Clases</a>
+        <a th:href="@{/pagos}" sec:authorize="hasRole('ADMIN')" class="btn btn-primary mt-3">Gestionar Pagos</a>
+        <a th:href="@{/pagos/mis-pagos}" sec:authorize="hasRole('CLIENTE')" class="btn btn-info mt-3">Mi Estado de Cuenta</a>
     </div>
 </body>
 </html>

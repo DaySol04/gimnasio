@@ -1,5 +1,3 @@
-//Se le dice a Spring que use la encriptacion, proteja las rutas y use el login personalizado
-
 package com.gimnasio.config;
 
 import com.gimnasio.service.UsuarioDetailsService;
@@ -27,32 +25,30 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    //Conecta el servicio de usuarios con el encriptador de contraseñas
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(usuarioDetailsService);
         authProvider.setPasswordEncoder(passwordEncoder());
         return authProvider;
     }
-    // Aqupi se definen las relas de accion, quien puede entrar a que ruta
+
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .authenticationProvider(authenticationProvider())
             .authorizeHttpRequests(auth -> auth
-                // Rutas públicas
+                // 1. Rutas públicas
                 .requestMatchers("/login", "/registro", "/recuperar", "/css/**", "/js/**").permitAll()
                 
-                // Rutas de gestión de usuarios (Solo ADMIN)
+                // 2. Rutas de Administrador 
                 .requestMatchers("/usuarios/**").hasRole("ADMIN")
-                
-                // Rutas de creación de clases (Solo ADMIN)
                 .requestMatchers("/clases/nuevo", "/clases/guardar").hasRole("ADMIN")
+                .requestMatchers("/pagos", "/pagos/nuevo", "/pagos/guardar").hasRole("ADMIN")
                 
-                // Cualquier otro usuario autenticado puede ver la lista de clases y su perfil
+                // 3. Rutas de Clientes y usuarios logueados
                 .requestMatchers("/clases/**", "/perfil").authenticated()
+                .requestMatchers("/pagos/mis-pagos").hasRole("CLIENTE")
                 
-                // Todo lo demás requiere estar logueado
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form
