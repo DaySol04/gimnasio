@@ -5,6 +5,8 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity //Indica que esta clase es una tabla en la BD
 @Table(name="usuarios") //Define el nomrbe de la tabla
@@ -41,6 +43,9 @@ public class Usuario {
 
         @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL)
     private List<Pago> pagos = new ArrayList<>();
+
+        @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL)
+    private List<Reserva> reservas = new ArrayList<>();
 
     // Constructores
     public Usuario() {}
