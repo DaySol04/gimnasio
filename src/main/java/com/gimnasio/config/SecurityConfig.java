@@ -48,6 +48,9 @@ public class SecurityConfig {
                 // 3. Rutas de Clientes y usuarios logueados
                 .requestMatchers("/clases/**", "/perfil").authenticated()
                 .requestMatchers("/pagos/mis-pagos").hasRole("CLIENTE")
+
+                .requestMatchers("/reservas/admin", "/reservas/admin/cancelar/**").hasRole("ADMIN")
+                .requestMatchers("/reservas/mis-reservas", "/reservas/cancelar/**", "/reservas/matricular/**").hasRole("CLIENTE")
                 
                 .anyRequest().authenticated()
             )

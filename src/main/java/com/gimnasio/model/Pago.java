@@ -43,4 +43,15 @@ public class Pago {
     public void setFechaVencimiento(LocalDate fechaVencimiento) { this.fechaVencimiento = fechaVencimiento; }
     public Usuario getCliente() { return cliente; }
     public void setCliente(Usuario cliente) { this.cliente = cliente; }
+
+    public Pago(LocalDate fechaPago, BigDecimal monto, LocalDate fechaVencimiento, Usuario cliente) {
+        this.fechaPago = fechaPago;
+        this.monto = monto;
+        this.fechaVencimiento = fechaVencimiento;
+        this.cliente = cliente;
+    }
+
+
 }
+
+

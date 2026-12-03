@@ -1,20 +1,20 @@
-# Sistema de Reserva de Clases - Gimnasio
+## 👥 Credenciales de prueba (Avance II)
 
-Proyecto desarrollado para el curso de Programación de Lenguajes de Cuarta Generación. 
-Esta es la **Entrega 1 (Avance I)**, que incluye los módulos de Registro/Login, Gestión de Clientes y Gestión de Clases.
+**Administrador (Entrenador):**
+* Usuario: `admin` | Contraseña: `admin123`
 
-## Tecnologías utilizadas
-* Java 27
-* Spring Boot 3.x
-* Spring Security
-* Spring Data JPA / Hibernate
-* Base de datos H2 (en memoria)
-* Thymeleaf + Bootstrap 5
-* Maven
+**Clientes:**
+* Usuario: `maria` | Contraseña: `maria123` (Cliente **AL DÍA**, ya tiene reservas).
+* Usuario: `kendall` | Contraseña: `kendall123` (Cliente **MOROSO**).
 
-## Cómo ejecutar el proyecto
-1. Clona este repositorio o descarga el código fuente.
-2. Abre una terminal en la raíz del proyecto (donde está el archivo `pom.xml`).
-3. Ejecuta el siguiente comando:
-```bash
-mvn spring-boot:run
+## 🎯 Datos precargados para la defensa (Casos C1 a C8)
+
+Al iniciar la aplicación, el `DataInitializer` crea automáticamente los siguientes escenarios para demostrar las reglas de negocio:
+
+* **C1 (Moroso):** Kendall no tiene pagos vigentes. Si intenta matricularse, el sistema lo rechaza.
+* **C2 (Pago):** El admin puede registrarle un pago a Kendall desde el panel de Pagos. Al hacerlo, Kendall pasa a "Al día" y ya puede reservar.
+* **C3 (Clase Llena):** La clase de **"Spinning"** tiene un cupo máximo de 1, y María ya ocupó ese lugar. Si alguien más intenta entrar, el sistema lo rechaza.
+* **C4 (Clase Finalizada):** La clase de **"CrossFit"** fue programada para ayer. Nadie puede matricularse en ella.
+* **C5 (Traslape):** María ya tiene una reserva en "Funcional" (que empieza en unos minutos). Si intenta reservar otra clase a esa misma hora, el sistema le marcará el choque de horario.
+* **C6 y C7 (Límite de 15 minutos):** María tiene reservada la clase "Funcional" que empieza en 10 minutos. Puede cancelarla ahora (C6). Si se espera a que pasen 15 minutos desde el inicio, el sistema ya no la dejará cancelar (C7).
+* **C8 (Cancelación Admin):** El administrador puede cancelar cualquier reserva desde el panel de Monitoreo, sin importar el tiempo.
