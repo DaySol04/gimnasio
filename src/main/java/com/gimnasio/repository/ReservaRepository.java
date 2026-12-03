@@ -45,4 +45,7 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     
     // 7. Para obtener todas las reservas de una clase en específico
     List<Reserva> findByClaseOrderByFechaReservaDesc(Clase clase);
+
+    // Para el filtro del panel de administrador
+    List<Reserva> findByEstado(EstadoReserva estado);
 }

@@ -42,4 +42,10 @@ public class ClaseService {
         // Guarda en la base de datos
         claseRepository.save(clase);
     }
+
+        // Método para buscar una clase por su ID (usado en Reservas y Controladores)
+    public Clase buscarPorId(Long id) {
+        return claseRepository.findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Clase no encontrada con el ID: " + id));
+    }
 }
