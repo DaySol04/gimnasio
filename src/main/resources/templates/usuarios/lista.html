@@ -3,65 +3,90 @@
 <head>
     <meta charset="UTF-8">
     <title>Gestión de Usuarios - Gimnasio</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #eef2f5; font-family: 'Segoe UI', Roboto, sans-serif; }
+        .card-custom { border-radius: 20px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+        .table-custom { border-collapse: separate; border-spacing: 0 10px; }
+        .table-custom thead th { background: transparent; border: none; color: #64748b; font-weight: 600; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.5px; }
+        .table-custom tbody tr { background-color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.02); transition: transform 0.2s, box-shadow 0.2s; }
+        .table-custom tbody tr:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.08); }
+        .table-custom tbody td { border: none; vertical-align: middle; padding: 15px; }
+        .table-custom tbody td:first-child { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
+        .table-custom tbody td:last-child { border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
+        .btn-icon { width: 35px; height: 35px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; }
+        
+        
+        .btn-moss { background-color: #4A5D23; border-color: #4A5D23; color: white; font-weight: 500; border-radius: 10px; }
+        .btn-moss:hover { background-color: #38481A; border-color: #38481A; color: white; }
+        .bg-moss { background-color: #4A5D23 !important; color: white; }
+        .text-moss { color: #4A5D23 !important; }
+    </style>
 </head>
-<body class="bg-light">
-    <div class="container mt-5">
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm px-4 mb-4">
+        <a class="navbar-brand fw-bold" th:href="@{/}"><i class="bi bi-heart-pulse-fill text-success"></i> Gimnasio System</a>
+        <div class="ms-auto">
+            <a th:href="@{/}" class="btn btn-outline-light btn-sm me-2 rounded-3"><i class="bi bi-house-door"></i> Inicio</a>
+            <form th:action="@{/logout}" method="post" class="d-inline"><button class="btn btn-outline-danger btn-sm rounded-3"><i class="bi bi-box-arrow-right"></i> Salir</button></form>
+        </div>
+    </nav>
+
+    <div class="container">
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2>Gestión de Usuarios</h2>
-            <div>
-                <a th:href="@{/}" class="btn btn-secondary">Volver al Inicio</a>
-                <form th:action="@{/logout}" method="post" style="display:inline;">
-                    <button type="submit" class="btn btn-danger">Cerrar Sesión</button>
-                </form>
-            </div>
+            <h3 class="fw-bold text-dark"><i class="bi bi-people-fill text-moss me-2"></i> Gestión de Usuarios</h3>
+            
+            <a th:href="@{/usuarios/nuevo}" class="btn btn-moss shadow-sm"><i class="bi bi-plus-lg"></i> Nuevo Usuario</a>
         </div>
 
-        <!-- NUEVO USUARIO -->
-        <div class="d-flex justify-content-end mb-3">
-            <a sec:authorize="hasRole('ADMIN')" th:href="@{/usuarios/nuevo}" class="btn btn-primary">+ Nuevo Usuario</a>
-        </div>
-
-        <div class="card shadow">
-            <div class="card-body">
-                <table class="table table-striped table-hover align-middle">
-                    <thead class="table-dark">
+        <div class="card card-custom bg-transparent">
+            <div class="card-body p-0">
+                <table class="table table-custom align-middle">
+                    <thead>
                         <tr>
-                            <th>ID</th>
-                            <th>Nombre</th>
-                            <th>Cédula</th>
-                            <th>Usuario</th>
-                            <th>Correo</th>
+                            <th class="ps-3">Usuario</th>
+                            <th>Contacto</th>
                             <th>Rol</th>
                             <th>Estado</th>
-                            <th>Acciones</th>
+                            <th class="text-end pe-3">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr th:each="u : ${usuarios}">
-                            <td th:text="${u.id}"></td>
-                            <td th:text="${u.nombre}"></td>
-                            <td th:text="${u.cedula}"></td>
-                            <td th:text="${u.username}"></td>
-                            <td th:text="${u.email}"></td>
-                            <td th:text="${u.rol}"></td>
-                            <td>
-                                <span th:if="${u.activo}" class="badge bg-success">Activo</span>
-                                <span th:unless="${u.activo}" class="badge bg-secondary">Inactivo</span>
+                            <td class="ps-3">
+                                <div class="d-flex align-items-center">
+                                    
+                                    <div class="bg-moss rounded-circle d-flex justify-content-center align-items-center me-3" style="width: 40px; height: 40px;">
+                                        <i class="bi bi-person"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-0 fw-bold" th:text="${u.nombre}"></h6>
+                                        <small class="text-muted" th:text="'@' + ${u.username}"></small>
+                                    </div>
+                                </div>
                             </td>
                             <td>
-                                <a th:href="@{/usuarios/editar/{id}(id=${u.id})}" class="btn btn-sm btn-warning">Editar</a>
-                                <form th:if="${u.activo}" th:action="@{/usuarios/desactivar/{id}(id=${u.id})}" method="post" style="display:inline;">
-                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Estás seguro de desactivar a este usuario?');">Desactivar</button>
+                                <div class="small"><i class="bi bi-card-text text-muted me-1"></i> <span th:text="${u.cedula}"></span></div>
+                                <div class="small text-muted"><i class="bi bi-envelope me-1"></i> <span th:text="${u.email}"></span></div>
+                            </td>
+                            <td>
+                                <span class="badge rounded-pill" th:classappend="${u.rol == 'ADMIN'} ? 'bg-danger-subtle text-danger border border-danger' : 'bg-secondary-subtle text-secondary border border-secondary'" th:text="${u.rol}"></span>
+                            </td>
+                            <td>
+                                <span th:if="${u.activo}" class="badge bg-success rounded-pill px-3">Activo</span>
+                                <span th:unless="${u.activo}" class="badge bg-dark rounded-pill px-3">Inactivo</span>
+                            </td>
+                            <td class="text-end pe-3">
+                                
+                                <a th:href="@{/usuarios/editar/{id}(id=${u.id})}" class="btn btn-sm btn-light border btn-icon text-moss me-1" title="Editar"><i class="bi bi-pencil"></i></a>
+                                <form th:if="${u.activo}" th:action="@{/usuarios/desactivar/{id}(id=${u.id})}" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-light border btn-icon text-danger" onclick="return confirm('¿Desactivar usuario?');" title="Desactivar"><i class="bi bi-slash-circle"></i></button>
                                 </form>
-                                <span th:unless="${u.activo}" class="text-muted small ms-2">Desactivado</span>
                             </td>
                         </tr>
                     </tbody>
                 </table>
-                <div th:if="${#lists.isEmpty(usuarios)}" class="alert alert-info text-center">
-                    No hay usuarios registrados en el sistema.
-                </div>
             </div>
         </div>
     </div>

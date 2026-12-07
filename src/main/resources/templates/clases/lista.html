@@ -2,66 +2,83 @@
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
-    <title>Clases - Gimnasio</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-    <div class="container mt-5">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2>Gestión de Clases</h2>
-            <div>
-                <a th:href="@{/}" class="btn btn-secondary">Volver al Inicio</a>
-                <form th:action="@{/logout}" method="post" style="display:inline;">
-                    <button type="submit" class="btn btn-danger">Cerrar Sesión</button>
-                </form>
-            </div>
-        </div>
-
+    <title>Oferta de Clases - Gimnasio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #eef2f5; font-family: 'Segoe UI', Roboto, sans-serif; }
+        .card-custom { border-radius: 20px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+        .table-custom { border-collapse: separate; border-spacing: 0 10px; }
+        .table-custom thead th { background: transparent; border: none; color: #64748b; font-weight: 600; text-transform: uppercase; font-size: 0.8rem; }
+        .table-custom tbody tr { background-color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.02); transition: transform 0.2s; }
+        .table-custom tbody tr:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.08); }
+        .table-custom tbody td { border: none; vertical-align: middle; padding: 15px; }
+        .table-custom tbody td:first-child { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
+        .table-custom tbody td:last-child { border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
         
-        <div th:if="${mensaje}" class="alert alert-success" th:text="${mensaje}"></div>
-        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+        .btn-moss { background-color: #4A5D23; border-color: #4A5D23; color: white; font-weight: 500; border-radius: 10px; }
+        .btn-moss:hover { background-color: #38481A; border-color: #38481A; color: white; }
+        .btn-outline-moss { color: #4A5D23; border-color: #4A5D23; border-radius: 10px; }
+        .btn-outline-moss:hover { background-color: #4A5D23; color: white; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm px-4 mb-4">
+        <a class="navbar-brand fw-bold" th:href="@{/}"><i class="bi bi-heart-pulse-fill text-success"></i> Gimnasio System</a>
+        <div class="ms-auto">
+            <a th:href="@{/}" class="btn btn-outline-light btn-sm me-2 rounded-3"><i class="bi bi-house-door"></i> Inicio</a>
+            <form th:action="@{/logout}" method="post" class="d-inline"><button class="btn btn-outline-danger btn-sm rounded-3"><i class="bi bi-box-arrow-right"></i> Salir</button></form>
+        </div>
+    </nav>
 
-        <div class="d-flex justify-content-end mb-3">
-            <!-- Solo el ADMIN puede crear clases -->
-            <a sec:authorize="hasRole('ADMIN')" th:href="@{/clases/nuevo}" class="btn btn-primary">+ Nueva Clase</a>
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold text-dark"><i class="bi bi-calendar2-week text-moss me-2"></i> Oferta de Clases</h3>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/clases/nuevo}" class="btn btn-moss shadow-sm"><i class="bi bi-plus-lg"></i> Nueva Clase</a>
         </div>
 
-        <div class="card shadow">
-            <div class="card-body">
-                <table class="table table-striped align-middle">
-                    <thead class="table-dark">
+        <div class="card card-custom bg-transparent">
+            <div class="card-body p-0">
+                <table class="table table-custom align-middle">
+                    <thead>
                         <tr>
-                            <th>ID</th>
-                            <th>Clase</th>
+                            <th class="ps-3">Clase</th>
                             <th>Entrenador</th>
-                            <th>Fecha y Hora (Inicio - Fin)</th>
+                            <th>Fecha y Hora</th>
                             <th>Cupo Máximo</th>
-                            <th>Acciones</th> 
+                            <th class="text-end pe-3">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr th:each="c : ${clases}">
-                            <td th:text="${c.id}"></td>
-                            <td th:text="${c.nombre}"></td>
-                            <td th:text="${c.entrenador.nombre}"></td>
-                            <td>
-                                <span th:text="${#temporals.format(c.fechaInicio, 'dd/MM/yyyy HH:mm')}"></span> 
-                                - 
-                                <span th:text="${#temporals.format(c.fechaFin, 'HH:mm')}"></span>
+                            <td class="ps-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-moss rounded-circle d-flex justify-content-center align-items-center me-3 text-white" style="width: 40px; height: 40px;">
+                                        <i class="bi bi-activity"></i>
+                                    </div>
+                                    <h6 class="mb-0 fw-bold" th:text="${c.nombre}"></h6>
+                                </div>
                             </td>
-                            <td th:text="${c.cupoMaximo}"></td>
                             <td>
-                                <!-- BOTÓN DE MATRICULARSE -->
-                                <form sec:authorize="hasRole('CLIENTE')" th:action="@{/reservas/matricular/{id}(id=${c.id})}" method="post">
-                                    <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('¿Deseas matricularte en esta clase?');">Matricularme</button>
+                                <div class="small"><i class="bi bi-person-badge text-muted me-1"></i> <span th:text="${c.entrenador.nombre}"></span></div>
+                            </td>
+                            <td>
+                                <div class="small"><i class="bi bi-calendar-event text-muted me-1"></i> <span th:text="${#temporals.format(c.fechaInicio, 'dd/MM/yyyy')}"></span></div>
+                                <div class="small text-muted"><i class="bi bi-clock me-1"></i> <span th:text="${#temporals.format(c.fechaInicio, 'HH:mm')} + ' - ' + ${#temporals.format(c.fechaFin, 'HH:mm')}"></span></div>
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border px-3 rounded-pill"><i class="bi bi-people-fill me-1"></i> <span th:text="${c.cupoMaximo}"></span></span>
+                            </td>
+                            <td class="text-end pe-3">
+                                <!-- BOTÓN MATRICULARSE (Solo Cliente) -->
+                                <form sec:authorize="hasRole('CLIENTE')" th:action="@{/reservas/matricular/{id}(id=${c.id})}" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-moss" onclick="return confirm('¿Deseas matricularte en esta clase?');"><i class="bi bi-check2-circle"></i> Matricularme</button>
                                 </form>
                             </td>
                         </tr>
                     </tbody>
                 </table>
-                <div th:if="${#lists.isEmpty(clases)}" class="alert alert-info text-center">
-                    No hay clases programadas todavía.
-                </div>
+                <div th:if="${#lists.isEmpty(clases)}" class="alert alert-info text-center rounded-4">No hay clases programadas.</div>
             </div>
         </div>
     </div>
