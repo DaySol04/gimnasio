@@ -28,6 +28,7 @@ public class PagoController {
     }
 
     // 1. Panel de Admin
+    // Muestra todos los pagos y calcula quienes estan morosos 
     @GetMapping
     public String listarPagos(Model model) {
         model.addAttribute("pagos", pagoService.listarTodos());
@@ -44,16 +45,17 @@ public class PagoController {
     @GetMapping("/nuevo")
     public String nuevoPago(Model model) {
         Pago pago = new Pago();
-        pago.setFechaPago(LocalDate.now());
+        pago.setFechaPago(LocalDate.now()); //Fecha de hoy
         model.addAttribute("pago", pago);
         
+        //Muestra solo clientes
         List<Usuario> clientes = usuarioService.listarTodos().stream()
                 .filter(u -> u.getRol().equals("CLIENTE")).toList();
         model.addAttribute("clientes", clientes);
         return "pagos/formulario";
     }
 
-    // 3. Guardar Pago
+    // 3. Procesa el Pago
     @PostMapping("/guardar")
     public String guardarPago(@Valid @ModelAttribute("pago") Pago pago, BindingResult errores, Model model, RedirectAttributes flash) {
         if (errores.hasErrors()) {
@@ -62,7 +64,7 @@ public class PagoController {
             model.addAttribute("clientes", clientes);
             return "pagos/formulario";
         }
-        try {
+        try { // el servicio valida el monto y fechas 
             pagoService.registrarPago(pago);
             flash.addFlashAttribute("mensaje", "Pago registrado exitosamente");
             return "redirect:/pagos";
@@ -82,7 +84,7 @@ public class PagoController {
         Usuario cliente = usuarioService.buscarPorUsername(username);
         
         model.addAttribute("pagos", pagoService.historialPagos(cliente));
-        model.addAttribute("estaMoroso", pagoService.estaMoroso(cliente));
+        model.addAttribute("estaMoroso", pagoService.estaMoroso(cliente)); // Calcula si esta al dia o moroso
         model.addAttribute("cliente", cliente);
         return "pagos/mis-pagos";
     }

@@ -17,7 +17,7 @@ public class Pago {
 
     @NotNull(message = "La fecha de pago es obligatoria")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
-    private LocalDate fechaPago;
+    private LocalDate fechaPago; // uso de java.time localdate para las fechas
 
     @NotNull(message = "El monto es obligatorio")
     @Positive(message = "El monto debe ser mayor a cero")
@@ -27,6 +27,7 @@ public class Pago {
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate fechaVencimiento;
 
+    // relacion con el cliente que hace el pago
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "cliente_id", nullable = false)
     private Usuario cliente;

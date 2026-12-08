@@ -29,11 +29,13 @@ public class ReservaController {
     // --- ENDPOINTS PARA EL CLIENTE ---
 
     // 1. Matricularse en una clase
+    //Recibe el ID de la clase, busca al cliente logueado y llama al servicio
     @PostMapping("/matricular/{claseId}")
     public String matricular(@PathVariable Long claseId, Authentication authentication, RedirectAttributes flash) {
         try {
             Usuario cliente = usuarioService.buscarPorUsername(authentication.getName());
             Clase clase = claseService.buscarPorId(claseId); // Metodo en ClaseService
+            // Aqui el servicio evalúa de la R1 a la R5
             reservaService.matricular(clase, cliente);
             flash.addFlashAttribute("mensaje", "¡Se ha matriculado exitosamente en la clase!");
         } catch (IllegalArgumentException e) {
@@ -55,6 +57,7 @@ public class ReservaController {
     public String cancelarPorCliente(@PathVariable Long id, Authentication authentication, RedirectAttributes flash) {
         try {
             Usuario cliente = usuarioService.buscarPorUsername(authentication.getName());
+            //El servicio valida que sea su reserva y que esté dentro de los 15 min
             reservaService.cancelarPorCliente(id, cliente);
             flash.addFlashAttribute("mensaje", "Reserva cancelada exitosamente.");
         } catch (IllegalArgumentException e) {
@@ -66,6 +69,7 @@ public class ReservaController {
     // --- ENDPOINTS PARA EL ADMINISTRADOR ---
 
     // 4. Panel de Administración de Reservas
+    // Recibe filtros opcionales por clases o por estado
     @GetMapping("/admin")
     public String panelAdmin(@RequestParam(required = false) Long claseId, 
                              @RequestParam(required = false) EstadoReserva estado, 
@@ -89,7 +93,7 @@ public class ReservaController {
         return "reservas/admin";
     }
 
-    // 5. Cancelar reserva (Admin)
+    // 5. Cancelar reserva (Admin) sin limite de tiempo
     @PostMapping("/admin/cancelar/{id}")
     public String cancelarPorAdmin(@PathVariable Long id, RedirectAttributes flash) {
         try {

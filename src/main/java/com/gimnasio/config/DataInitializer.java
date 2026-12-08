@@ -42,7 +42,7 @@ public class DataInitializer {
                 
                 System.out.println("Usuarios de prueba creados exitosamente.");
 
-                // 2. CREACIÓN DE PAGOS 
+                // 2. CREACIÓN DE PAGOS C1 y C2
                 // Maria está al dia (paga hoy y vence en 1 mes)
                 Pago pagoMaria = new Pago(LocalDate.now(), new BigDecimal("50.00"), LocalDate.now().plusMonths(1), maria);
                 pagoService.registrarPago(pagoMaria);
@@ -53,9 +53,9 @@ public class DataInitializer {
                 
                 System.out.println("Pagos de prueba creados exitosamente.");
 
-                // 3. CREACIÓN DE CLASES 
+                // 3. CREACIÓN DE CLASES C3, C4, C7
                 
-                // Clase 1: Normal (Futuro)
+                // Clase 1: Normal 
                 Clase yoga = new Clase("Yoga", admin, LocalDateTime.now().plusDays(2).withHour(10).withMinute(0), 10);
                 claseService.guardar(yoga);
 
@@ -63,11 +63,11 @@ public class DataInitializer {
                 Clase spinning = new Clase("Spinning", admin, LocalDateTime.now().plusDays(3).withHour(18).withMinute(0), 1);
                 claseService.guardar(spinning);
 
-                // Clase 3: clase ya finalizada (Caso C4) - la clase fue ayer
+                // Clase 3: clase finalizada (Caso C4) - No dejará reservar
                 Clase crossfit = new Clase("CrossFit", admin, LocalDateTime.now().minusDays(1), 15);
                 claseService.guardar(crossfit);
 
-                // Clase 4: Clase a punto de empezar (Caso C6 y C7) - Empieza en 10 min para probar el límite
+                // Clase 4: Clase a punto de empezar (Caso C6 y C7) - Empieza en 10 min para probar el límite de 15min
                 Clase funcional = new Clase("Funcional", admin, LocalDateTime.now().plusMinutes(10), 15);
                 claseService.guardar(funcional);
                 

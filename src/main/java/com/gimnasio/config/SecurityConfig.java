@@ -32,6 +32,9 @@ public class SecurityConfig {
         return authProvider;
     }
 
+    // 2 avance: Reeglas de acceso para pagos y reservas 
+    // Solo el admi puede ingresar a pagos
+    // Y ell cliente solo a su cuenta y reservas 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http

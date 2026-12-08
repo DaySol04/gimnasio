@@ -11,9 +11,10 @@ import java.util.Optional;
 @Repository
 public interface PagoRepository extends JpaRepository<Pago, Long> {
 
-    // Para el historial del cliente
+    // Muestra el historial de pagos de un cliente
     List<Pago> findByClienteOrderByFechaVencimientoDesc(Usuario cliente);
 
-    // Para calcular el estado 
+    // Para calcular el estado si esta moroso
+    //Trae el ultimo pago del cliente
     Optional<Pago> findTopByClienteOrderByFechaVencimientoDesc(Usuario cliente);
 }

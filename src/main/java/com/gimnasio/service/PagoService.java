@@ -19,6 +19,9 @@ public class PagoService {
     }
 
     // 1. Registrar pago con sus validaciones
+    // Valida que ell cliente este activo
+    // El vencimiento sea despues del pago
+    // Monto mayor a cero
     @Transactional
     public void registrarPago(Pago pago) {
         if (!pago.getCliente().isActivo()) {
@@ -34,6 +37,7 @@ public class PagoService {
     }
 
     // 2. Calcular estado de morosidad 
+    // 
     public boolean estaMoroso(Usuario cliente) {
         return pagoRepository.findTopByClienteOrderByFechaVencimientoDesc(cliente)
             .map(ultimoPago -> ultimoPago.getFechaVencimiento().isBefore(LocalDate.now()))
