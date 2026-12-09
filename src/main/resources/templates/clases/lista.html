@@ -32,6 +32,9 @@
     </nav>
 
     <div class="container">
+        <div th:if="${mensaje}" class="alert alert-success rounded-4 shadow-sm" th:text="${mensaje}"></div>
+        <div th:if="${error}" class="alert alert-danger rounded-4 shadow-sm" th:text="${error}"></div>
+
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h3 class="fw-bold text-dark"><i class="bi bi-calendar2-week text-moss me-2"></i> Oferta de Clases</h3>
             <a sec:authorize="hasRole('ADMIN')" th:href="@{/clases/nuevo}" class="btn btn-moss shadow-sm"><i class="bi bi-plus-lg"></i> Nueva Clase</a>
@@ -70,7 +73,6 @@
                                 <span class="badge bg-light text-dark border px-3 rounded-pill"><i class="bi bi-people-fill me-1"></i> <span th:text="${c.cupoMaximo}"></span></span>
                             </td>
                             <td class="text-end pe-3">
-                                <!-- BOTÓN MATRICULARSE (Solo Cliente) -->
                                 <form sec:authorize="hasRole('CLIENTE')" th:action="@{/reservas/matricular/{id}(id=${c.id})}" method="post" class="d-inline">
                                     <button type="submit" class="btn btn-sm btn-moss" onclick="return confirm('¿Deseas matricularte en esta clase?');"><i class="bi bi-check2-circle"></i> Matricularme</button>
                                 </form>

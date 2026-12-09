@@ -70,7 +70,7 @@ public class UsuarioController {
     }
 
     // 4. ARREGLADO: Procesa la edición 
-    @PostMapping("/{id}/actualizar") 
+    @PostMapping("/editar/{id}") 
     public String procesarEditar(@PathVariable("id") Long id, @ModelAttribute("usuario") Usuario usuario, Model model) {
         try {
             usuario.setId(id); 
@@ -82,4 +82,6 @@ public class UsuarioController {
             return "usuarios/formulario"; 
         }
     }
+
+    
 }

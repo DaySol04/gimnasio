@@ -115,6 +115,16 @@ public class UsuarioService {
         usuarioEditado.setRol(usuarioDB.getRol());
         usuarioEditado.setActivo(usuarioDB.isActivo());
 
-        usuarioRepository.save(usuarioEditado);
+        // 7. Se actualizan los datos del usuario original de la BD
+        usuarioDB.setNombre(usuarioEditado.getNombre());
+        usuarioDB.setUsername(usuarioEditado.getUsername());
+        usuarioDB.setEmail(usuarioEditado.getEmail());
+        usuarioDB.setCedula(usuarioEditado.getCedula());
+        usuarioDB.setPassword(usuarioEditado.getPassword());
+        usuarioDB.setRol(usuarioEditado.getRol());
+        usuarioDB.setActivo(usuarioEditado.isActivo());
+
+        // 8. Se guarda el usuario que está conectado a la base de datos (con sus pagos y reservas intactos)
+        usuarioRepository.save(usuarioDB);
     }
 }

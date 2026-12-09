@@ -41,7 +41,7 @@ public class SecurityConfig {
             .authenticationProvider(authenticationProvider())
             .authorizeHttpRequests(auth -> auth
                 // 1. Rutas públicas
-                .requestMatchers("/login", "/registro", "/recuperar", "/css/**", "/js/**").permitAll()
+                .requestMatchers("/login", "/registro", "/recuperar", "/error", "/css/**", "/js/**").permitAll()
                 
                 // 2. Rutas de Administrador 
                 .requestMatchers("/usuarios/**").hasRole("ADMIN")
@@ -57,6 +57,10 @@ public class SecurityConfig {
                 
                 .anyRequest().authenticated()
             )
+            
+            // ESTA ES LA LÍNEA QUE TE MUESTRA EL ERROR 403 EN VEZ DEL LOGIN
+            .exceptionHandling(ex -> ex.accessDeniedPage("/error"))
+            
             .formLogin(form -> form
                 .loginPage("/login")
                 .defaultSuccessUrl("/", true)
