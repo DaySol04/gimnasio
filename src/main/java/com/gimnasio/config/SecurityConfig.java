@@ -47,6 +47,7 @@ public class SecurityConfig {
                 .requestMatchers("/usuarios/**").hasRole("ADMIN")
                 .requestMatchers("/clases/nuevo", "/clases/guardar").hasRole("ADMIN")
                 .requestMatchers("/pagos", "/pagos/nuevo", "/pagos/guardar").hasRole("ADMIN")
+                .requestMatchers("/reportes/**").hasRole("ADMIN")
                 
                 // 3. Rutas de Clientes y usuarios logueados
                 .requestMatchers("/clases/**", "/perfil").authenticated()

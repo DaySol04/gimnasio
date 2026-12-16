@@ -18,4 +18,7 @@ public interface ClaseRepository extends JpaRepository<Clase, Long> {
     // Busca clases del mismo entrenador donde el inicio sea menor al fin de la nueva clase y el fin sea mayor al inicio de la nueva clase.
     List<Clase> findByEntrenadorAndFechaInicioLessThanAndFechaFinGreaterThan(
             Usuario entrenador, LocalDateTime fechaFin, LocalDateTime fechaInicio);
+
+    //  traer solo las clases cuya fecha esté dentro del rango que el admin elija, ordenadas por fecha.
+    List<Clase> findByFechaInicioBetweenOrderByFechaInicioAsc(LocalDateTime inicio, LocalDateTime fin);
 }

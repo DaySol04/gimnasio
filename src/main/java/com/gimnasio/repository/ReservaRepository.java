@@ -41,6 +41,9 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
                                 @Param("fechaFinNueva") LocalDateTime fechaFinNueva);
 
     // 6. Para que el administrador monitoree todas las reservas con filtro
+    //Tercer avance:
+    // traer las reservas de una clase filtrando por estado (ACTIVA o CANCELADA)
+    // Se usa para contar cuántos matriculados y cancelados tiene cada clase.
     List<Reserva> findByClaseAndEstado(Clase clase, EstadoReserva estado);
     
     // 7. Para obtener todas las reservas de una clase en específico
@@ -48,4 +51,6 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     // Para el filtro del panel de administrador
     List<Reserva> findByEstado(EstadoReserva estado);
+
+    
 }

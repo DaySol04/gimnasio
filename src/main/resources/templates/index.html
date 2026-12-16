@@ -92,6 +92,15 @@
                     </div>
                 </a>
             </div>
+            <div class="col-md-4 col-lg-3" sec:authorize="hasRole('ADMIN')">
+                <a th:href="@{/reportes}"  class="btn btn-secondary btn-lg">Reportes</a>
+                    <div class="card card-menu h-100 shadow-sm border-0 border-start border-4 border-danger text-center p-4">
+                        <i class="bi bi-clipboard-data display-4 text-danger mb-3"></i>
+                        <h5 class="text-dark fw-bold">Monitorear Reservas</h5>
+                    </div>
+                </a>
+            </div>
+            
         </div>
     </div>
 </body>
