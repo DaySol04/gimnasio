@@ -1,3 +1,13 @@
+/* 
+ * Universidad Central 
+ * Curso: Programación de Lenguajes de Cuarta Generación 
+ * Proyecto: Sistema de Reserva de Clases de Gimnasio 
+ * Integrantes: Dahiana Solano (305450197) 
+ * Archivo: ReservaController.java 
+ * Descripción: Rutas de matrícula, cancelación y monitoreo de reservas. 
+ * Fecha: 17/12/2026 
+ */
+
 package com.gimnasio.controller;
 
 import com.gimnasio.model.*;
@@ -12,6 +22,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
+/**
+ * Controlador de las reservas (matrículas).
+ * El CLIENTE se matricula y cancela sus propias reservas; el ADMIN monitorea
+ * todas las reservas y puede cancelar cualquiera. Las reglas R1 a R9 las
+ * valida ReservaService, no este controlador.
+ */
 @Controller
 @RequestMapping("/reservas")
 public class ReservaController {
@@ -28,6 +44,17 @@ public class ReservaController {
 
     // --- ENDPOINTS PARA EL CLIENTE ---
 
+    /**
+     * Matricula al cliente logueado en una clase.
+     * El servicio evalúa las reglas R1 a R5 (morosidad, cupo, clase finalizada,
+     * duplicados y traslapes). Si algo falla, capturo el error y lo muestro
+     * como mensaje flash rojo en la lista de clases.
+     *
+     * @param claseId ID de la clase a la que se quiere matricular
+     * @param authentication usuario autenticado de la sesión actual
+     * @param flash atributos flash para el mensaje de éxito o error
+     * @return redirección a la lista de clases
+     */
     // 1. Matricularse en una clase
     //Recibe el ID de la clase, busca al cliente logueado y llama al servicio
     @PostMapping("/matricular/{claseId}")
@@ -44,6 +71,13 @@ public class ReservaController {
         return "redirect:/clases"; // Se devuelve a la lista de clases
     }
 
+    /**
+     * Muestra las reservas del cliente logueado.
+     *
+     * @param authentication usuario autenticado de la sesión actual
+     * @param model modelo para la vista
+     * @return nombre de la vista de "Mis Reservas"
+     */
     // 2. Ver mis reservas
     @GetMapping("/mis-reservas")
     public String misReservas(Authentication authentication, Model model) {
@@ -52,6 +86,16 @@ public class ReservaController {
         return "reservas/mis-reservas";
     }
 
+    /**
+     * Cancela una reserva del cliente logueado.
+     * El servicio verifica que la reserva sea suya y que no hayan pasado
+     * más de 15 minutos desde el inicio de la clase.
+     *
+     * @param id ID de la reserva a cancelar
+     * @param authentication usuario autenticado de la sesión actual
+     * @param flash atributos flash para el mensaje de éxito o error
+     * @return redirección a "Mis Reservas"
+     */
     // 3. Cancelar reserva del cliente
     @PostMapping("/cancelar/{id}")
     public String cancelarPorCliente(@PathVariable Long id, Authentication authentication, RedirectAttributes flash) {
@@ -68,6 +112,16 @@ public class ReservaController {
 
     // --- ENDPOINTS PARA EL ADMINISTRADOR ---
 
+    /**
+     * Panel del ADMIN con todas las reservas.
+     * Acepto filtros opcionales por clase o por estado para que el admin
+     * pueda monitorear solo un subconjunto.
+     *
+     * @param claseId filtro opcional por clase
+     * @param estado filtro opcional por estado (ACTIVA o CANCELADA)
+     * @param model modelo para la vista
+     * @return nombre de la vista del panel de reservas
+     */
     // 4. Panel de Administración de Reservas
     // Recibe filtros opcionales por clases o por estado
     @GetMapping("/admin")
@@ -93,6 +147,14 @@ public class ReservaController {
         return "reservas/admin";
     }
 
+    /**
+     * Cancela una reserva desde el panel del ADMIN.
+     * El admin puede cancelar sin límite de tiempo (a diferencia del cliente).
+     *
+     * @param id ID de la reserva a cancelar
+     * @param flash atributos flash para el mensaje de éxito o error
+     * @return redirección al panel de reservas
+     */
     // 5. Cancelar reserva (Admin) sin limite de tiempo
     @PostMapping("/admin/cancelar/{id}")
     public String cancelarPorAdmin(@PathVariable Long id, RedirectAttributes flash) {

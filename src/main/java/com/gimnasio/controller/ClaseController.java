@@ -1,3 +1,13 @@
+/* 
+ * Universidad Central 
+ * Curso: Programación de Lenguajes de Cuarta Generación 
+ * Proyecto: Sistema de Reserva de Clases de Gimnasio 
+ * Integrantes: Dahiana Solano (305450197) 
+ * Archivo: ClaseController.java 
+ * Descripción: Rutas de gestión de clases (listado y creación por parte del ADMIN). 
+ * Fecha: 17/12/2026 
+ */
+
 package com.gimnasio.controller;
 
 import com.gimnasio.model.Clase;
@@ -13,6 +23,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
+/**
+ * Controlador de las clases del gimnasio.
+ * Lista las clases en la oferta y permite al ADMIN crearlas.
+ * La validación de horarios y traslapes vive en ClaseService, no aquí.
+ */
 @Controller
 @RequestMapping("/clases")
 public class ClaseController {
@@ -26,6 +41,12 @@ public class ClaseController {
         this.usuarioService = usuarioService;
     }
 
+    /**
+     * Muestra la lista de todas las clases programadas.
+     *
+     * @param model modelo para la vista
+     * @return nombre de la vista de listado
+     */
     //Muestra la lista de todas las calses programadas
     @GetMapping
     public String listar(Model model) {
@@ -34,6 +55,14 @@ public class ClaseController {
         return "clases/lista";
     }
 
+    /**
+     * Muestra el formulario para crear una nueva clase.
+     * Filtro la lista de usuarios para que en el select solo aparezcan los ADMIN,
+     * porque solo un entrenador puede dictar una clase.
+     *
+     * @param model modelo para la vista
+     * @return nombre de la vista del formulario
+     */
     //Muestra el formulario para crear una nueva clase
     @GetMapping("/nuevo")
     public String nuevo(Model model) {
@@ -46,6 +75,18 @@ public class ClaseController {
         return "clases/formulario";
     }
 
+    /**
+     * Procesa el formulario de creación de una clase.
+     * Si el servicio lanza un error (por ejemplo, choque de horario del entrenador),
+     * lo muestro en rojo en el formulario y recargo la lista de entrenadores
+     * para que el select no quede vacío.
+     *
+     * @param clase datos del formulario
+     * @param errores resultado de la validación de formato
+     * @param model modelo para la vista
+     * @param flash atributos flash para mensajes
+     * @return redirección al listado si guarda bien, o el formulario con error
+     */
     //Procesa el formulario cuando el usuario guarda la clase
     @PostMapping("/guardar")
     public String guardar(@Valid @ModelAttribute("clase") Clase clase, BindingResult errores, Model model, RedirectAttributes flash) {

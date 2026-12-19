@@ -1,3 +1,13 @@
+/* 
+ * Universidad Central 
+ * Curso: Programación de Lenguajes de Cuarta Generación 
+ * Proyecto: Sistema de Reserva de Clases de Gimnasio 
+ * Integrantes: Dahiana Solano (305450197) 
+ * Archivo: Clase.java 
+ * Descripción: Entidad que representa una clase del gimnasio (Yoga, Spinning, etc.). 
+ * Fecha: 16/12/2026 
+ */
+
 package com.gimnasio.model;
 
 import jakarta.persistence.*;
@@ -9,6 +19,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.time.LocalDateTime;
 
+/**
+ * Entidad que representa una clase ofrecida en el gimnasio.
+ * Su fecha de fin se calcula automáticamente sumando una hora a la fecha de inicio,
+ * porque el sistema define que todas las clases duran exactamente una hora.
+ */
 @Entity
 @Table(name = "clases") //Define el nombre de la tabla en la BD
 public class Clase {
@@ -38,7 +53,12 @@ public class Clase {
     @Min(value = 1, message = "El cupo debe ser al menos 1") //Min valida que el cupo no sea 0 ni negativo
     private Integer cupoMaximo;
 
-    // Método que se ejecuta automáticamente antes de guardar en la BD
+    /**
+     * Calculo la hora de fin de la clase sumando una hora a la de inicio.
+     * @PrePersist se ejecuta justo antes de insertar y @PreUpdate antes de actualizar,
+     * así garantizo que la duración sea siempre 1 hora sin importar lo que el usuario
+     * intente poner en el HTML.
+     */
     @PrePersist
     @PreUpdate
     public void calcularFechaFin() {

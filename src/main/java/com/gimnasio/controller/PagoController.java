@@ -1,3 +1,13 @@
+/* 
+ * Universidad Central 
+ * Curso: Programación de Lenguajes de Cuarta Generación 
+ * Proyecto: Sistema de Reserva de Clases de Gimnasio 
+ * Integrantes: Dahiana Solano (305450197) 
+ * Archivo: PagoController.java 
+ * Descripción: Rutas de gestión de pagos y estado de cuenta (ADMIN y CLIENTE). 
+ * Fecha: 17/12/2026 
+ */
+
 package com.gimnasio.controller;
 
 import com.gimnasio.model.Pago;
@@ -15,6 +25,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * Controlador de pagos y morosidad.
+ * El ADMIN registra los pagos y consulta los morosos; el CLIENTE ve su propio
+ * estado de cuenta. El cálculo de morosidad lo hace PagoService, no este controlador.
+ */
 @Controller
 @RequestMapping("/pagos")
 public class PagoController {
@@ -27,6 +42,12 @@ public class PagoController {
         this.usuarioService = usuarioService;
     }
 
+    /**
+     * Panel del ADMIN con todos los pagos y la lista de clientes morosos.
+     *
+     * @param model modelo para la vista
+     * @return nombre de la vista de listado de pagos
+     */
     // 1. Panel de Admin
     // Muestra todos los pagos y calcula quienes estan morosos 
     @GetMapping
@@ -41,6 +62,14 @@ public class PagoController {
         return "pagos/lista";
     }
 
+    /**
+     * Muestra el formulario para registrar un nuevo pago.
+     * Precargo la fecha de hoy y solo dejo elegir clientes (no admins)
+     * porque solo los clientes tienen membresía.
+     *
+     * @param model modelo para la vista
+     * @return nombre de la vista del formulario
+     */
     // 2. Formulario Nuevo Pago
     @GetMapping("/nuevo")
     public String nuevoPago(Model model) {
@@ -55,6 +84,17 @@ public class PagoController {
         return "pagos/formulario";
     }
 
+    /**
+     * Procesa el registro de un pago.
+     * El servicio valida monto, fechas y que el cliente esté activo.
+     * Si hay error, lo muestro en rojo y recargo los clientes para el select.
+     *
+     * @param pago datos del formulario
+     * @param errores resultado de la validación de formato
+     * @param model modelo para la vista
+     * @param flash atributos flash para mensajes
+     * @return redirección al listado si guarda bien, o el formulario con error
+     */
     // 3. Procesa el Pago
     @PostMapping("/guardar")
     public String guardarPago(@Valid @ModelAttribute("pago") Pago pago, BindingResult errores, Model model, RedirectAttributes flash) {
@@ -77,6 +117,14 @@ public class PagoController {
         }
     }
 
+    /**
+     * Muestra el estado de cuenta del cliente logueado.
+     * Le paso su historial de pagos y el cálculo de si está moroso o al día.
+     *
+     * @param authentication usuario autenticado de la sesión actual
+     * @param model modelo para la vista
+     * @return nombre de la vista del estado de cuenta
+     */
     // 4. Panel del Cliente (Mi Estado de Cuenta)
     @GetMapping("/mis-pagos")
     public String misPagos(Authentication authentication, Model model) {

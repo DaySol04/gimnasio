@@ -36,11 +36,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-
- // Servicio encargado de construir y exportar los reportes del gimnasio
- // Centraliza los conteos (matriculados/cancelaciones) y los días de atraso
- // para que las vistas y los controladores no tengan que procesar los datos
-
+/**
+ * Servicio encargado de construir y exportar los reportes del gimnasio.
+ * Centraliza los conteos (matriculados/cancelaciones) y los días de atraso
+ * para que las vistas y los controladores no tengan que procesar los datos.
+ */
 @Service
 public class ReporteService {
 
@@ -59,7 +59,7 @@ public class ReporteService {
         this.pagoRepository = pagoRepository;
     }
 
-    // DTO con los datos agregados de una clase para el Reporte 1
+    /** DTO con los datos agregados de una clase para el Reporte 1. */
     public static class ReporteClaseDTO {
         private final Clase clase;
         private final long activas;
@@ -79,8 +79,7 @@ public class ReporteService {
         public List<Usuario> getClientes() { return clientes; }
     }
 
-    // DTO con los datos agregados de un cliente moroso para el Reporte 2
-
+    /** DTO con los datos agregados de un cliente moroso para el Reporte 2. */
     public static class ReporteMorosoDTO {
         private final Usuario cliente;
         private final LocalDate fechaVencimiento;
@@ -97,17 +96,17 @@ public class ReporteService {
         public long getDiasAtraso() { return diasAtraso; }
     }
 
-    
-     // Genera el Reporte 1: por cada clase del rango, calcula cupo máximo,
-     // cantidad de reservas activas, cancelaciones y la lista de matriculados
-     
-     // @param inicio fecha inicial del rango (inclusive)
-     // @param fin fecha final del rango (inclusive)
-     // @return lista de DTOs con la información de cada clase
-     
+    /**
+     * Genera el Reporte 1: por cada clase del rango, calcula cupo máximo,
+     * cantidad de reservas activas, cancelaciones y la lista de matriculados.
+     *
+     * @param inicio fecha inicial del rango (inclusive)
+     * @param fin fecha final del rango (inclusive)
+     * @return lista de DTOs con la información de cada clase
+     */
     public List<ReporteClaseDTO> generarReporteClases(LocalDate inicio, LocalDate fin) {
-        // Se convierte el rango a LocalDateTime para cubrir todo el día final
-        // (de 00:00:00 del inicio a 23:59:59 del fin)
+        // Convertimos el rango a LocalDateTime para cubrir todo el día final
+        // (de 00:00:00 del inicio a 23:59:59 del fin).
         LocalDateTime inicioDT = inicio.atStartOfDay();
         LocalDateTime finDT = fin.atTime(23, 59, 59);
 
@@ -115,9 +114,9 @@ public class ReporteService {
         List<ReporteClaseDTO> resultado = new ArrayList<ReporteClaseDTO>();
 
         for (Clase c : clases) {
-            // Los conteos se calculan sobre las reservas ACTIVAS y CANCELADAS
+            // Los conteos se calculan sobre las reservas ACTIVAS y CANCELADAS.
             // No usamos un campo en la clase porque una cancelación debe reflejarse
-            // de inmediato en el reporte sin necesidad de actualizar la clase
+            // de inmediato en el reporte sin necesidad de actualizar la clase.
             long activas = reservaRepository.countByClaseAndEstado(c, EstadoReserva.ACTIVA);
             long canceladas = reservaRepository.countByClaseAndEstado(c, EstadoReserva.CANCELADA);
 
@@ -134,19 +133,19 @@ public class ReporteService {
         return resultado;
     }
 
-    
-     // Genera el Reporte 2: clientes morosos a la fecha actual
-     // Un cliente es moroso si no tiene pagos o si su último pago venció antes de hoy
-     
-     // @return lista de DTOs con los datos del moroso y sus días de atraso
-     
+    /**
+     * Genera el Reporte 2: clientes morosos a la fecha actual.
+     * Un cliente es moroso si no tiene pagos o si su último pago venció antes de hoy.
+     *
+     * @return lista de DTOs con los datos del moroso y sus días de atraso
+     */
     public List<ReporteMorosoDTO> generarReporteMorosos() {
         List<Usuario> usuarios = usuarioRepository.findAll();
         List<ReporteMorosoDTO> resultado = new ArrayList<ReporteMorosoDTO>();
         LocalDate hoy = LocalDate.now();
 
         for (Usuario u : usuarios) {
-            // Solo se evaluan clientes activos; un admin o un desactivado no entra al reporte
+            // Solo evaluamos clientes activos; un admin o un desactivado no entra al reporte.
             if (!"CLIENTE".equals(u.getRol()) || !u.isActivo()) {
                 continue;
             }
@@ -154,7 +153,7 @@ public class ReporteService {
             Optional<Pago> optPago = pagoRepository.findTopByClienteOrderByFechaVencimientoDesc(u);
 
             if (optPago.isEmpty()) {
-                // Regla de negocio: un cliente sin pagos se considera moroso
+                // Regla de negocio: un cliente sin pagos se considera moroso.
                 resultado.add(new ReporteMorosoDTO(u, null, 0));
             } else {
                 Pago ultimo = optPago.get();
@@ -171,13 +170,13 @@ public class ReporteService {
         return resultado;
     }
 
-    
-     // Exporta el Reporte 1 a Excel (.xlsx) usando Apache POI
-     
-     // @param datos lista de clases a exportar
-     // @param response respuesta HTTP donde se escribe el archivo
-     // @throws IOException si ocurre un error al escribir el flujo de salida
-     
+    /**
+     * Exporta el Reporte 1 a Excel (.xlsx) usando Apache POI.
+     *
+     * @param datos lista de clases a exportar
+     * @param response respuesta HTTP donde se escribe el archivo
+     * @throws IOException si ocurre un error al escribir el flujo de salida
+     */
     public void exportarClasesExcel(List<ReporteClaseDTO> datos, HttpServletResponse response) throws IOException {
         // Content-Disposition attachment obliga al navegador a descargar el archivo
         // en lugar de intentar mostrarlo en pantalla.
@@ -224,20 +223,20 @@ public class ReporteService {
         }
     }
 
-    
-     // Exporta el Reporte 1 a PDF usando OpenPDF
-     
-     // @param datos lista de clases a exportar
-     // @param response respuesta HTTP donde se escribe el PDF
-     // @throws IOException si ocurre un error al generar el PDF
-     
+    /**
+     * Exporta el Reporte 1 a PDF usando OpenPDF.
+     *
+     * @param datos lista de clases a exportar
+     * @param response respuesta HTTP donde se escribe el PDF
+     * @throws IOException si ocurre un error al generar el PDF
+     */
     public void exportarClasesPdf(List<ReporteClaseDTO> datos, HttpServletResponse response) throws IOException {
         response.setContentType("application/pdf");
         response.setHeader("Content-Disposition", "attachment; filename=reporte_clases.pdf");
 
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
-        // Se usa A4 en horizontal (rotate) porque la tabla tiene 7 columnas
+        // Usamos A4 en horizontal (rotate) porque la tabla tiene 7 columnas
         // y en vertical no se leería bien.
         Document doc = new Document(PageSize.A4.rotate());
 
@@ -284,13 +283,13 @@ public class ReporteService {
         }
     }
 
-    
-     // Exporta el Reporte 2 a Excel (.xlsx)
-     
-     // @param datos lista de morosos a exportar
-     // @param response respuesta HTTP donde se escribe el archivo
-     // @throws IOException si ocurre un error al escribir el flujo
-     
+    /**
+     * Exporta el Reporte 2 a Excel (.xlsx).
+     *
+     * @param datos lista de morosos a exportar
+     * @param response respuesta HTTP donde se escribe el archivo
+     * @throws IOException si ocurre un error al escribir el flujo
+     */
     public void exportarMorososExcel(List<ReporteMorosoDTO> datos, HttpServletResponse response) throws IOException {
         response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         response.setHeader("Content-Disposition", "attachment; filename=reporte_morosos.xlsx");
@@ -326,13 +325,13 @@ public class ReporteService {
         }
     }
 
-    
-     // Exporta el Reporte 2 a PDF
-     
-     // @param datos lista de morosos a exportar
-     // @param response respuesta HTTP donde se escribe el PDF
-     // @throws IOException si ocurre un error al generar el PDF
-     
+    /**
+     * Exporta el Reporte 2 a PDF.
+     *
+     * @param datos lista de morosos a exportar
+     * @param response respuesta HTTP donde se escribe el PDF
+     * @throws IOException si ocurre un error al generar el PDF
+     */
     public void exportarMorososPdf(List<ReporteMorosoDTO> datos, HttpServletResponse response) throws IOException {
         response.setContentType("application/pdf");
         response.setHeader("Content-Disposition", "attachment; filename=reporte_morosos.pdf");

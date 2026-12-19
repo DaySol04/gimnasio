@@ -21,10 +21,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.io.IOException;
 import java.time.LocalDate;
 
-
- // Controlador de los reportes del gimnasio
- // Todas las rutas de esta clase están protegidas para ADMIN en SecurityConfig
- 
+/**
+ * Controlador de los reportes del gimnasio.
+ * Todas las rutas de esta clase están protegidas para ADMIN en SecurityConfig.
+ */
 @Controller
 @RequestMapping("/reportes")
 public class ReporteController {
@@ -35,19 +35,21 @@ public class ReporteController {
         this.reporteService = reporteService;
     }
 
-    // Muestra el menú de reportes
+    /** Muestra el menú de reportes. */
     @GetMapping
     public String index() {
         return "reportes/index";
     }
 
-    
-     // Muestra en pantalla el Reporte 1 (clases por rango de fechas)
-     // Valida que la fecha inicial no sea posterior a la final
-     
-     // @param model modelo para la vista
-     // @return nombre de la vista
-     
+    /**
+     * Muestra en pantalla el Reporte 1 (clases por rango de fechas).
+     * Valida que la fecha inicial no sea posterior a la final.
+     *
+     * @param inicio fecha inicial en formato yyyy-MM-dd (opcional)
+     * @param fin fecha final en formato yyyy-MM-dd (opcional)
+     * @param model modelo para la vista
+     * @return nombre de la vista
+     */
     @GetMapping("/clases")
     public String reporteClases(@RequestParam(required = false) String inicio,
                                 @RequestParam(required = false) String fin,
@@ -72,12 +74,14 @@ public class ReporteController {
         return "reportes/clases";
     }
 
-    
-     // Descarga el Reporte 1 en formato Excel
-
-     // @param response respuesta HTTP donde se escribe el archivo
-     // @throws IOException si ocurre un error al escribir el archivo
-     
+    /**
+     * Descarga el Reporte 1 en formato Excel.
+     *
+     * @param inicio fecha inicial del rango
+     * @param fin fecha final del rango
+     * @param response respuesta HTTP donde se escribe el archivo
+     * @throws IOException si ocurre un error al escribir el archivo
+     */
     @GetMapping("/clases/excel")
     public void reporteClasesExcel(@RequestParam String inicio,
                                    @RequestParam String fin,
@@ -91,14 +95,14 @@ public class ReporteController {
         );
     }
 
-    
-    // Descarga el Reporte 1 en formato PDF
-     
-     // @param inicio fecha inicial del rango
-     // @param fin fecha final del rango
-     // @param response respuesta HTTP donde se escribe el PDF
-     // @throws IOException si ocurre un error al escribir el archivo
-     
+    /**
+     * Descarga el Reporte 1 en formato PDF.
+     *
+     * @param inicio fecha inicial del rango
+     * @param fin fecha final del rango
+     * @param response respuesta HTTP donde se escribe el PDF
+     * @throws IOException si ocurre un error al escribir el archivo
+     */
     @GetMapping("/clases/pdf")
     public void reporteClasesPdf(@RequestParam String inicio,
                                  @RequestParam String fin,
@@ -112,24 +116,24 @@ public class ReporteController {
         );
     }
 
-    
-     // Muestra en pantalla el Reporte 2 (clientes morosos a la fecha actual).
-     
-     // @param model modelo para la vista
-     // @return nombre de la vista
-     
+    /**
+     * Muestra en pantalla el Reporte 2 (clientes morosos a la fecha actual).
+     *
+     * @param model modelo para la vista
+     * @return nombre de la vista
+     */
     @GetMapping("/morosos")
     public String reporteMorosos(Model model) {
         model.addAttribute("morosos", reporteService.generarReporteMorosos());
         return "reportes/morosos";
     }
 
-    
-     // Descarga el Reporte 2 en formato Excel
-     
-     // @param response respuesta HTTP donde se escribe el archivo
-     // @throws IOException si ocurre un error al escribir el archivo
-     
+    /**
+     * Descarga el Reporte 2 en formato Excel.
+     *
+     * @param response respuesta HTTP donde se escribe el archivo
+     * @throws IOException si ocurre un error al escribir el archivo
+     */
     @GetMapping("/morosos/excel")
     public void reporteMorososExcel(HttpServletResponse response) throws IOException {
         reporteService.exportarMorososExcel(
@@ -138,12 +142,12 @@ public class ReporteController {
         );
     }
 
-    
-     // Descarga el Reporte 2 en formato PDF
-     
-     // @param response respuesta HTTP donde se escribe el PDF
-     // @throws IOException si ocurre un error al escribir el archivo
-     
+    /**
+     * Descarga el Reporte 2 en formato PDF.
+     *
+     * @param response respuesta HTTP donde se escribe el PDF
+     * @throws IOException si ocurre un error al escribir el archivo
+     */
     @GetMapping("/morosos/pdf")
     public void reporteMorososPdf(HttpServletResponse response) throws IOException {
         reporteService.exportarMorososPdf(

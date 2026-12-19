@@ -1,3 +1,13 @@
+/* 
+ * Universidad Central 
+ * Curso: Programación de Lenguajes de Cuarta Generación 
+ * Proyecto: Sistema de Reserva de Clases de Gimnasio 
+ * Integrantes: Dahiana Solano (305450197) 
+ * Archivo: Usuario.java 
+ * Descripción: Entidad que representa a un usuario del gimnasio (administrador o cliente). 
+ * Fecha: 16/12/2026 
+ */
+
 package com.gimnasio.model;
 
 import jakarta.persistence.*;
@@ -8,6 +18,12 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Entidad que representa a un usuario del sistema.
+ * Puede ser ADMIN (entrenador) o CLIENTE.
+ * Guardo su información personal, sus credenciales de acceso y su estado
+ * (activo/inactivo) para el borrado lógico.
+ */
 @Entity //Indica que esta clase es una tabla en la BD
 @Table(name="usuarios") //Define el nomrbe de la tabla
 public class Usuario {
@@ -34,6 +50,8 @@ public class Usuario {
     private String cedula;
 
     //@NotBlank(message = "La contraseña es requerida")
+    // Dejo @NotBlank comentado porque al editar el usuario el campo llega vacío;
+    // la obligatoriedad la controlo en el UsuarioService según si es crear o editar.
     private String password;
 
     //@NotBlank(message = "El rol es requerido")
@@ -41,10 +59,12 @@ public class Usuario {
 
     private boolean activo = true; // Para el borrado lógico
 
-        @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL)
+    // Relación 1 a N con Pago: mappedBy indica que la llave foránea vive en Pago.cliente.
+    @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL)
     private List<Pago> pagos = new ArrayList<>();
 
-        @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL)
+    // Relación 1 a N con Reserva: mappedBy indica que la llave foránea vive en Reserva.cliente.
+    @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL)
     private List<Reserva> reservas = new ArrayList<>();
 
     // Constructores

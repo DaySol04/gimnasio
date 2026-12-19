@@ -1,3 +1,13 @@
+/* 
+ * Universidad Central 
+ * Curso: Programación de Lenguajes de Cuarta Generación 
+ * Proyecto: Sistema de Reserva de Clases de Gimnasio 
+ * Integrantes: Dahiana Solano (305450197) 
+ * Archivo: ReservaService.java 
+ * Descripción: Reglas de negocio para matrícula y cancelación de reservas (R1 a R9). 
+ * Fecha: 18/12/2026 
+ */
+
 package com.gimnasio.service;
 
 import com.gimnasio.model.*;
@@ -8,6 +18,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Servicio que concentra las reglas de negocio de las reservas:
+ * matrícula, cancelación por cliente, cancelación por administrador
+ * y cancelación masiva cuando se cancela una clase.
+ * Todas las validaciones viven aquí, no en el controlador ni en la vista.
+ */
 @Service
 public class ReservaService {
 
@@ -19,6 +35,15 @@ public class ReservaService {
         this.pagoService = pagoService;
     }
 
+    /**
+     * Matricula a un cliente en una clase aplicando las reglas R1 a R5.
+     * Valido morosidad, vigencia de la clase, cupo disponible, duplicados y traslapes.
+     *
+     * @param clase clase a la que se quiere matricular
+     * @param cliente cliente que se matricula
+     * @return la reserva creada y guardada
+     * @throws IllegalArgumentException si se incumple alguna regla de negocio
+     */
     // --- MATRÍCULA (Aplica R1, R2, R3, R4, R5) ---
     @Transactional
     public Reserva matricular(Clase clase, Usuario cliente) {
@@ -56,6 +81,16 @@ public class ReservaService {
         return reservaRepository.save(nuevaReserva);
     }
 
+    /**
+     * Cancela una reserva solicitada por el cliente.
+     * Verifico que la reserva le pertenezca, que no esté ya cancelada
+     * y que no hayan pasado más de 15 minutos desde el inicio de la clase.
+     *
+     * @param reservaId id de la reserva a cancelar
+     * @param cliente cliente autenticado que solicita la cancelación
+     * @throws IllegalArgumentException si la reserva no existe, no le pertenece,
+     *                                  ya está cancelada o pasó el límite de 15 minutos
+     */
     // --- CANCELACIÓN POR EL CLIENTE (R6, R7) ---
     @Transactional
     public void cancelarPorCliente(Long reservaId, Usuario cliente) {
@@ -82,6 +117,13 @@ public class ReservaService {
         reservaRepository.save(reserva);
     }
 
+    /**
+     * Cancela una reserva desde el panel del administrador.
+     * El administrador puede cancelar en cualquier momento, sin límite de tiempo.
+     *
+     * @param reservaId id de la reserva a cancelar
+     * @throws IllegalArgumentException si la reserva no existe
+     */
     // --- CANCELACIÓN POR EL ADMINISTRADOR (R8) ---
     // el admin puede cancelar en cualquier momento
     @Transactional
@@ -93,6 +135,12 @@ public class ReservaService {
         reservaRepository.save(reserva);
     }
 
+    /**
+     * Cancela todas las reservas activas de una clase cuando la clase se cancela.
+     * Paso todas las reservas ACTIVA a CANCELADA sin borrar registros.
+     *
+     * @param clase clase cuyas reservas se cancelan
+     */
     // --- CANCELACIÓN GRUPAL SI SE CANCELA UNA CLASE (R9) ---
     // si una clase se cancula todas sus reservas pasan a CANCELADA
     @Transactional
@@ -106,19 +154,43 @@ public class ReservaService {
         }
     }
 
+    /**
+     * Devuelvo el historial de reservas de un cliente, ordenado de la más reciente
+     * a la más antigua.
+     *
+     * @param cliente cliente cuyas reservas quiero listar
+     * @return lista de reservas del cliente
+     */
     // --- MÉTODOS DE CONSULTA ---
     public List<Reserva> historialCliente(Usuario cliente) {
         return reservaRepository.findByClienteOrderByFechaReservaDesc(cliente);
     }
 
+    /**
+     * Listo todas las reservas del sistema.
+     *
+     * @return lista de todas las reservas
+     */
     public List<Reserva> listarTodas() {
         return reservaRepository.findAll();
     }
     
+    /**
+     * Listo las reservas de una clase específica, ordenadas por fecha de reserva.
+     *
+     * @param clase clase cuyas reservas quiero listar
+     * @return lista de reservas de la clase
+     */
     public List<Reserva> listarPorClase(Clase clase) {
         return reservaRepository.findByClaseOrderByFechaReservaDesc(clase);
     }
     
+    /**
+     * Listo las reservas que tienen un estado específico.
+     *
+     * @param estado estado a filtrar (ACTIVA o CANCELADA)
+     * @return lista de reservas con ese estado
+     */
     public List<Reserva> listarPorEstado(EstadoReserva estado) {
         return reservaRepository.findByEstado(estado);
     }

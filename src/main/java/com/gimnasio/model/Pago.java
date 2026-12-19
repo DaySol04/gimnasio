@@ -1,3 +1,13 @@
+/* 
+ * Universidad Central 
+ * Curso: Programación de Lenguajes de Cuarta Generación 
+ * Proyecto: Sistema de Reserva de Clases de Gimnasio 
+ * Integrantes: Dahiana Solano (305450197) 
+ * Archivo: Pago.java 
+ * Descripción: Entidad que representa un pago de membresía de un cliente. 
+ * Fecha: 16/12/2026 
+ */
+
 package com.gimnasio.model;
 
 import jakarta.persistence.*;
@@ -7,6 +17,12 @@ import org.springframework.format.annotation.DateTimeFormat;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+/**
+ * Entidad que representa un pago de membresía.
+ * Uso LocalDate (java.time) porque la membresía se mide en días completos, no en horas.
+ * La regla de que el vencimiento debe ser posterior al pago la valido en PagoService,
+ * no aquí, porque necesito comparar dos campos y eso no se hace con una anotación simple.
+ */
 @Entity
 @Table(name = "pagos")
 public class Pago {
@@ -54,5 +70,4 @@ public class Pago {
 
 
 }
-
 

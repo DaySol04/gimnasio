@@ -1,3 +1,13 @@
+/* 
+ * Universidad Central 
+ * Curso: Programación de Lenguajes de Cuarta Generación 
+ * Proyecto: Sistema de Reserva de Clases de Gimnasio 
+ * Integrantes: Dahiana Solano (305450197) 
+ * Archivo: UsuarioDetailsService.java 
+ * Descripción: Puente entre la base de datos y Spring Security para autenticar usuarios. 
+ * Fecha: 18/12/2026 
+ */
+
 // Conexion entre BD y sprin security, le dice al sistema como buscarl al usuario y que rol tiene
 
 package com.gimnasio.service;
@@ -13,6 +23,11 @@ import org.springframework.stereotype.Service;
 
 import java.util.Collections;
 
+/**
+ * Servicio que conecta la base de datos con Spring Security.
+ * Busca al usuario por su username, arma el objeto UserDetails con su rol
+ * y su estado activo, y se lo entrega a Spring Security para que haga la autenticación.
+ */
 //Contiene la logica de negocio para la seguridad
 @Service 
 
@@ -24,6 +39,16 @@ public class UsuarioDetailsService implements UserDetailsService {
         this.usuarioRepository = usuarioRepository;
     }
 
+    /**
+     * Busca al usuario en la base de datos y lo convierte en un UserDetails
+     * que Spring Security pueda entender.
+     * Uso el prefijo "ROLE_" porque Spring Security lo exige para reconocer los roles.
+     * Si el usuario está inactivo, Spring Security bloquea el login.
+     *
+     * @param username nombre de usuario ingresado en el login
+     * @return los datos del usuario para Spring Security
+     * @throws UsernameNotFoundException si el usuario no existe
+     */
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         // Se busca al usuario en la base de datos
